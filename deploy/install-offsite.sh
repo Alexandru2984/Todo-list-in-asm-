@@ -7,12 +7,12 @@ cd -- "$REPO_DIR"
 exec 9>/run/asm-offsite-install.lock
 flock -n 9 || { echo 'Another offsite installation is running.' >&2; exit 1; }
 make -q all || { echo 'Build is stale.' >&2; exit 1; }
-[[ -x /usr/bin/rclone && -x build/offsite && -x bin/backup ]]
+[[ -x /usr/bin/rclone && -x build/offsite && -x /usr/local/libexec/asm-backup ]]
 SOURCE_CONFIG=${1:-/home/micu/.config/rclone/rclone.conf}
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 ROLLBACK_DIR="/var/backups/asm-todo/offsite-releases/$STAMP"
 install -d -m 0700 "$ROLLBACK_DIR"
-files=(/etc/systemd/system/asm-offsite.service /etc/systemd/system/asm-offsite-health.service /etc/systemd/system/asm-offsite-health.timer /etc/systemd/system/asm-backup.service.d/offsite.conf "$REPO_DIR/bin/offsite")
+files=(/etc/systemd/system/asm-offsite.service /etc/systemd/system/asm-offsite-health.service /etc/systemd/system/asm-offsite-health.timer /etc/systemd/system/asm-backup.service.d/offsite.conf /usr/local/libexec/asm-offsite)
 for i in "${!files[@]}"; do
     if [[ -e ${files[$i]} ]]; then cp -a "${files[$i]}" "$ROLLBACK_DIR/$i"; fi
 done
@@ -39,8 +39,8 @@ if ! getent passwd asm-offsite >/dev/null; then
 fi
 install -d -m 0700 -o asm-offsite -g asm-offsite /var/lib/asm-offsite
 python3 tools/offsite_config.py "$SOURCE_CONFIG" /var/lib/asm-offsite/rclone.conf gdrive-vps-crypt
-install -m 0755 build/offsite bin/offsite.new
-mv -f -- bin/offsite.new bin/offsite
+install -m 0755 build/offsite /usr/local/libexec/asm-offsite.new
+mv -f -- /usr/local/libexec/asm-offsite.new /usr/local/libexec/asm-offsite
 install -m 0644 deploy/asm-offsite.service /etc/systemd/system/asm-offsite.service
 install -m 0644 deploy/asm-offsite-health.service /etc/systemd/system/asm-offsite-health.service
 install -m 0644 deploy/asm-offsite-health.timer /etc/systemd/system/asm-offsite-health.timer
