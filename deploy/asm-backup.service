@@ -5,7 +5,7 @@ After=asm-canary.service
 [Service]
 Type=oneshot
 WorkingDirectory=/var/lib/asm-todo
-ExecStart=/srv/canary/asm.micutu.com/app/bin/backup /var/lib/asm-todo/data /var/backups/asm-todo
+ExecStart=/usr/local/libexec/asm-backup /var/lib/asm-todo/data /var/backups/asm-todo
 TimeoutStartSec=10min
 LimitCORE=0
 User=root

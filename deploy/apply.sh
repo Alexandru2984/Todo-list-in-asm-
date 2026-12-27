@@ -27,7 +27,7 @@ case "$PREVIOUS_STORAGE_VERSION" in 2|3|4|5) ;; *) PREVIOUS_STORAGE_VERSION=1;; 
 NEW_STORAGE_VERSION=$(build/server --storage-version)
 case "$NEW_STORAGE_VERSION" in 2|3|4|5) ;; *) echo 'Unsupported storage revision.' >&2; exit 1;; esac
 printf '%s\n' "$PREVIOUS_STORAGE_VERSION" > "$BACKUP_DIR/previous-storage-version"
-if [[ -f bin/backup ]]; then cp -a bin/backup "$BACKUP_DIR/backup"; fi
+if [[ -f /usr/local/libexec/asm-backup ]]; then cp -a /usr/local/libexec/asm-backup "$BACKUP_DIR/backup"; fi
 cp -a /etc/systemd/system/asm-backup.service "$BACKUP_DIR/asm-backup.service"
 printf '%s\n' "$LIVE_WORKDIR" > "$BACKUP_DIR/previous-working-directory"
 git rev-parse HEAD > "$BACKUP_DIR/revision"
@@ -76,8 +76,8 @@ rollback() {
         fi
         cp -a "$BACKUP_DIR/asm-backup.service" /etc/systemd/system/asm-backup.service
         if [[ -f "$BACKUP_DIR/backup" ]]; then
-            install -m 0755 "$BACKUP_DIR/backup" bin/backup.rollback
-            mv -f -- bin/backup.rollback bin/backup
+            install -m 0755 "$BACKUP_DIR/backup" /usr/local/libexec/asm-backup.rollback
+            mv -f -- /usr/local/libexec/asm-backup.rollback /usr/local/libexec/asm-backup
         fi
         cp -a "$BACKUP_DIR/asm-canary.service" /etc/systemd/system/asm-canary.service
         cp -a "$BACKUP_DIR/asm.nginx.conf" /etc/nginx/sites-available/asm.micutu.com-canary
@@ -119,8 +119,8 @@ chown -R asm-todo:asm-todo /var/lib/asm-todo/data
 chmod 0700 /var/lib/asm-todo/data
 install -m 0755 build/server bin/server.new
 mv -f -- bin/server.new bin/server
-install -m 0755 build/backup bin/backup.new
-mv -f -- bin/backup.new bin/backup
+install -m 0755 build/backup /usr/local/libexec/asm-backup.new
+mv -f -- /usr/local/libexec/asm-backup.new /usr/local/libexec/asm-backup
 install -m 0644 deploy/asm-canary.service /etc/systemd/system/asm-canary.service
 systemctl daemon-reload
 START_ATTEMPTED=1
@@ -131,7 +131,7 @@ systemctl reload nginx
 # Verify actual TLS origin traffic through the newly loaded vhost.
 python3 tools/deployment_probe.py --base https://asm.micutu.com --cleanup-data-dir /var/lib/asm-todo/data
 install -d -m 0700 /var/backups/asm-todo
-./bin/backup /var/lib/asm-todo/data /var/backups/asm-todo
+.//usr/local/libexec/asm-backup /var/lib/asm-todo/data /var/backups/asm-todo
 install -m 0644 deploy/asm-backup.service /etc/systemd/system/asm-backup.service
 install -m 0644 deploy/asm-backup.timer /etc/systemd/system/asm-backup.timer
 systemctl daemon-reload
