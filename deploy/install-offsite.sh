@@ -41,6 +41,8 @@ install -d -m 0700 -o asm-offsite -g asm-offsite /var/lib/asm-offsite
 python3 tools/offsite_config.py "$SOURCE_CONFIG" /var/lib/asm-offsite/rclone.conf gdrive-vps-crypt
 install -m 0755 build/offsite /usr/local/libexec/asm-offsite.new
 mv -f -- /usr/local/libexec/asm-offsite.new /usr/local/libexec/asm-offsite
+# asm-offsite runs the verifier named "backup" from its own directory.
+ln -sfn asm-backup /usr/local/libexec/backup
 install -m 0644 deploy/asm-offsite.service /etc/systemd/system/asm-offsite.service
 install -m 0644 deploy/asm-offsite-health.service /etc/systemd/system/asm-offsite-health.service
 install -m 0644 deploy/asm-offsite-health.timer /etc/systemd/system/asm-offsite-health.timer

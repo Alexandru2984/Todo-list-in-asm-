@@ -131,7 +131,7 @@ systemctl reload nginx
 # Verify actual TLS origin traffic through the newly loaded vhost.
 python3 tools/deployment_probe.py --base https://asm.micutu.com --cleanup-data-dir /var/lib/asm-todo/data
 install -d -m 0700 /var/backups/asm-todo
-.//usr/local/libexec/asm-backup /var/lib/asm-todo/data /var/backups/asm-todo
+/usr/local/libexec/asm-backup /var/lib/asm-todo/data /var/backups/asm-todo
 install -m 0644 deploy/asm-backup.service /etc/systemd/system/asm-backup.service
 install -m 0644 deploy/asm-backup.timer /etc/systemd/system/asm-backup.timer
 systemctl daemon-reload
